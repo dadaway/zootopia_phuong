@@ -45,17 +45,30 @@
             padding: 50px 0 30px 0;
         }
 
-        h1 { 
-            color: #ffffff; 
-            font-family: 'Montserrat', sans-serif; 
-            font-size: 40px; 
-            font-weight: 800; 
-            text-transform: uppercase; 
-            letter-spacing: 5px; 
-            margin: 0; 
-            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6), 0 0 30px rgba(255, 255, 255, 0.2);
-            opacity: 0; 
+        h1 {
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 40px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+            padding: 0 10px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            white-space: nowrap;
+
+            text-shadow:
+                0 0 15px rgba(255, 255, 255, 0.6),
+                0 0 30px rgba(255, 255, 255, 0.2);
+
+            opacity: 0;
             animation: fadeIn 3s ease-out forwards 1s;
+        }
+
+        .hide-title {
+            opacity: 0 !important;
         }
 
         .hide-title { opacity: 0 !important; }
@@ -202,7 +215,33 @@
         let handLandmarker, video;
         let isFoxLoaded = false, isPenLoaded = false;
         
-        let appState = 'FOX'; 
+        let appState = 'FOX';
+        function resizeTitle() {
+            const h1 = document.getElementById('main-title');
+            if (!h1) return;
+
+            const screenWidth = window.innerWidth;
+            const maxWidth = screenWidth - 24;
+
+            // Reset để đo kích thước chữ gốc
+            h1.style.fontSize = '40px';
+            h1.style.letterSpacing = '2px';
+
+            // Tính tỷ lệ thu nhỏ nếu chữ vượt màn hình
+            const textWidth = h1.scrollWidth;
+
+            if (textWidth > maxWidth) {
+                const scale = maxWidth / textWidth;
+                h1.style.fontSize = (40 * scale) + 'px';
+                h1.style.letterSpacing = (2 * scale) + 'px';
+            }
+        }
+
+        window.addEventListener('resize', resizeTitle);
+        window.addEventListener('DOMContentLoaded', resizeTitle);
+
+        // Chạy sau khi font Montserrat tải xong
+        document.fonts.ready.then(resizeTitle);
         let interactionLock = 0;
         let lastActionTime = 0; 
         let isLoadingDelay = false;
@@ -514,7 +553,11 @@
                 loadingDelayTime -= dt;
                 if (loadingDelayTime <= 0) { isLoadingDelay = false; setGuide("Nắm tay <span class='highlight'>✊</span> để biến Cà rốt, hoặc ghép Tim 🫶"); }
             }
-            const h1 = document.getElementById('main-title'); if(h1) { if(appState === 'READING_LETTER') h1.classList.add('hide-title'); else h1.classList.remove('hide-title'); }
+            const h1 = document.getElementById('main-title');
+
+            if (h1) {
+                h1.classList.toggle('hide-title', appState === 'READING_LETTER');
+            }
 
             switch (appState) {
                 case 'FOX': targetOpacity = 1.0; targetBloom = 0.0; if (isLoadingDelay) setGuide("Loading..."); break;
